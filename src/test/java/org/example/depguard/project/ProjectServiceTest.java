@@ -5,6 +5,11 @@ import org.example.depguard.dto.ProjectResponseDTO;
 import org.example.depguard.mapper.ProjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -18,18 +23,17 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class ProjectServiceTest {
-    private ProjectRepository projectRepository;
-    private ProjectService projectService;
+@ExtendWith(MockitoExtension.class)
+class ProjectServiceTest {
 
-    @BeforeEach
-    void setUp() {
-        projectRepository = mock(ProjectRepository.class);
-        projectService = new ProjectService(
-                projectRepository,
-                new ProjectMapper()
-        );
-    }
+    @Mock
+    private ProjectRepository projectRepository;
+
+    @Spy
+    private ProjectMapper projectMapper = new ProjectMapper();
+
+    @InjectMocks
+    private ProjectService projectService;
 
     @Test
     public void getProjectById_whenProjectExists_returnsProject() {
@@ -216,5 +220,4 @@ public class ProjectServiceTest {
         assertThrows(ResponseStatusException.class,
                 () -> projectService.restoreProject(2L));
     }
-
-}
+    }
