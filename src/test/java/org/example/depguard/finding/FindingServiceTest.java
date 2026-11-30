@@ -1,5 +1,7 @@
 package org.example.depguard.finding;
 
+import org.example.depguard.dependency.Dependency;
+import org.example.depguard.dependency.DependencyRepository;
 import org.example.depguard.dto.FindingCreateDTO;
 import org.example.depguard.dto.FindingResponseDTO;
 import org.example.depguard.dto.FindingSummaryDTO;
@@ -35,10 +37,22 @@ class FindingServiceTest {
     @InjectMocks
     private FindingService findingService;
 
+    @Mock
+    private DependencyRepository dependencyRepository;
+
     @Test
     void createFinding_whenScanIsRunning_savesFinding() {
-        Scan scan = new Scan(ScanStatus.RUNNING);
+        Scan scan = mock(Scan.class);
+        when(scan.getId()).thenReturn(1L);
+        when(scan.getStatus()).thenReturn(ScanStatus.RUNNING);
+        doAnswer(invocation -> {
+            Finding finding = invocation.getArgument(0);
+            finding.setScan(scan);
+            return null;
+        }).when(scan).addFinding(any(Finding.class));
         when(scanRepository.findById(1L)).thenReturn(Optional.of(scan));
+
+
 
         FindingCreateDTO request = new FindingCreateDTO(
                 "Vulnerable dependency",
@@ -47,11 +61,20 @@ class FindingServiceTest {
                 "jackson-databind",
                 "2.9.0",
                 "2.9.10",
-                "CVE-2020-0000"
+                "CVE-2020-0000",
+                100L
         );
 
         when(findingRepository.save(any(Finding.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Dependency dependency = new Dependency(
+                "jackson-databind", "2.9.0", "MAVEN"
+        );
+        dependency.setScan(scan);
+
+        when(dependencyRepository.findById(100L))
+                .thenReturn(Optional.of(dependency));
 
         FindingResponseDTO response = findingService.createFinding(1L, request);
 
@@ -60,6 +83,8 @@ class FindingServiceTest {
         assertEquals("jackson-databind", response.getDependencyName());
         assertEquals("2.9.0", response.getInstalledVersion());
         verify(findingRepository).save(any(Finding.class));
+        verify(findingRepository).save(argThat(finding ->
+                finding.getDependency() == dependency));
     }
 
     @Test
@@ -74,7 +99,8 @@ class FindingServiceTest {
                 "jackson-databind",
                 "2.9.0",
                 "2.9.10",
-                "CVE-2020-0000"
+                "CVE-2020-0000",
+                100L
         );
 
         ResponseStatusException exception = assertThrows(
@@ -97,7 +123,8 @@ class FindingServiceTest {
                 "jackson-databind",
                 "2.9.0",
                 "2.9.10",
-                "CVE-2020-0000"
+                "CVE-2020-0000",
+                100L
         );
 
         ResponseStatusException exception = assertThrows(

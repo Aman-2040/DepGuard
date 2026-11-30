@@ -1,6 +1,7 @@
 package org.example.depguard.finding;
 
 import jakarta.persistence.*;
+import org.example.depguard.dependency.Dependency;
 import org.example.depguard.scan.Scan;
 
 import java.time.LocalDateTime;
@@ -38,6 +39,10 @@ public class Finding {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "scan_id", nullable = false)
     private Scan scan;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dependency_id")
+    private Dependency dependency;
 
     public Finding() {
     }
@@ -131,5 +136,13 @@ public class Finding {
 
     public void setScan(Scan scan) {
         this.scan = scan;
+    }
+
+    public Dependency getDependency() {
+        return dependency;
+    }
+
+    public void setDependency(Dependency dependency) {
+        this.dependency = dependency;
     }
 }

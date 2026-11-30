@@ -31,9 +31,12 @@ public class FindingCreateDTO {
     @Size(max = 100)
     private String vulnerabilityId;
 
+    @NotNull
+    private Long dependencyId;
+
     public FindingCreateDTO(){}
 
-    public FindingCreateDTO(String title, String description, Severity severity, String dependencyName, String installedVersion, String fixedVersion, String vulnerabilityId) {
+    public FindingCreateDTO(String title, String description, Severity severity, String dependencyName, String installedVersion, String fixedVersion, String vulnerabilityId, Long dependencyId) {
 
         this.title = title;
         this.description = description;
@@ -42,6 +45,7 @@ public class FindingCreateDTO {
         this.installedVersion = installedVersion;
         this.fixedVersion = fixedVersion;
         this.vulnerabilityId = vulnerabilityId;
+        this.dependencyId = dependencyId;
     }
 
     public String getTitle() {
@@ -98,5 +102,13 @@ public class FindingCreateDTO {
 
     public void setVulnerabilityId(String vulnerabilityId) {
         this.vulnerabilityId = vulnerabilityId;
+    }
+
+    public Long getDependencyId() {
+        return dependencyId;
+    }
+
+    public void setDependencyId(Long dependencyId) {
+        this.dependencyId = dependencyId;
     }
 }

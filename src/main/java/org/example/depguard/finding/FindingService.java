@@ -1,5 +1,7 @@
 package org.example.depguard.finding;
 
+import org.example.depguard.dependency.Dependency;
+import org.example.depguard.dependency.DependencyRepository;
 import org.example.depguard.dto.FindingCreateDTO;
 import org.example.depguard.dto.FindingResponseDTO;
 import org.example.depguard.dto.FindingSummaryDTO;
@@ -21,12 +23,17 @@ public class FindingService {
 
     private final FindingRepository findingRepository;
     private final ScanRepository scanRepository;
+    private final DependencyRepository dependencyRepository;
 
     public FindingService(FindingRepository findingRepository,
-                          ScanRepository scanRepository) {
+                          ScanRepository scanRepository,
+                          DependencyRepository dependencyRepository) {
         this.findingRepository = findingRepository;
         this.scanRepository = scanRepository;
+        this.dependencyRepository = dependencyRepository;
     }
+
+
 
     @Transactional
     public FindingResponseDTO createFinding(Long scanId, FindingCreateDTO request) {
@@ -42,7 +49,19 @@ public class FindingService {
             );
         }
 
+        Dependency dependency = dependencyRepository.findById(request.getDependencyId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Dependency not found"));
+
+        if (!dependency.getScan().getId().equals(scanId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Dependency does not belong to this scan");
+        }
+
         Finding finding = FindingMapper.toEntity(request);
+
+        dependency.addFinding(finding);
 
         scan.addFinding(finding);
 

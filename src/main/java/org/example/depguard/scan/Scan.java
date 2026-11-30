@@ -1,6 +1,7 @@
 package org.example.depguard.scan;
 
 import jakarta.persistence.*;
+import org.example.depguard.dependency.Dependency;
 import org.example.depguard.finding.Finding;
 import org.example.depguard.project.Project;
 
@@ -33,6 +34,9 @@ public class Scan {
 
     @OneToMany(mappedBy = "scan", fetch = FetchType.LAZY)
     private List<Finding> findings = new ArrayList<>();
+
+    @OneToMany(mappedBy = "scan")
+    private List<Dependency> dependencies = new ArrayList<>();
 
     public Scan() {}
 
