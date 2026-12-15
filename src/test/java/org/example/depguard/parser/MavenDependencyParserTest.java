@@ -19,11 +19,12 @@ class MavenDependencyParserTest {
 
         assertEquals("com.example", pom.getGroupId());
         assertEquals("my-project", pom.getArtifactId());
-        assertEquals(1, pom.getDependencies().size());
+        assertEquals(2, pom.getDependencies().size());
 
-        assertEquals(
-                "jackson-databind",
-                pom.getDependencies().get(0).getArtifactId()
-        );
+        assertEquals("jackson-databind",
+                pom.getDependencies().get(0).getArtifactId());
+
+        assertEquals("spring-boot-starter-web",
+                pom.getDependencies().get(1).getArtifactId());
     }
 }
