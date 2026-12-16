@@ -98,4 +98,9 @@ public class Scan {
         finding.setScan(this);
     }
 
+    public void addDependency(Dependency dependency) {
+        dependencies.add(dependency);
+        dependency.setScan(this);
+    }
+
 }
