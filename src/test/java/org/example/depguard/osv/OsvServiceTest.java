@@ -34,5 +34,42 @@ class OsvServiceTest {
 
         response.getVulns().forEach(v ->
                 System.out.println(v.getId() + " - " + v.getSummary()));
+
+        response.getVulns().forEach(v -> {
+            System.out.println("ID: " + v.getId());
+            System.out.println("Severity: " +
+                    (v.getDatabaseSpecific() != null
+                            ? v.getDatabaseSpecific().getSeverity()
+                            : "Not available"));
+
+            if (v.getSeverity() != null) {
+                v.getSeverity().forEach(s ->
+                        System.out.println("CVSS: " + s.getScore()));
+            }
+            if (v.getAffected() != null) {
+                v.getAffected().forEach(a -> {
+                    System.out.println("Package: " +
+                            a.getPackageInfo().getName());
+
+                    System.out.println("Ecosystem: " +
+                            a.getPackageInfo().getEcosystem());
+
+                    if (a.getRanges() != null) {
+                        a.getRanges().forEach(r -> {
+                            System.out.println("Range type: " + r.getType());
+
+                            r.getEvents().forEach(e -> {
+                                System.out.println(
+                                        "Introduced: " + e.getIntroduced() +
+                                                ", Fixed: " + e.getFixed() +
+                                                ", Last affected: " + e.getLastAffected() +
+                                                ", Limit: " + e.getLimit()
+                                );
+                            });
+                        });
+                    }
+                });
+            }
+        });
     }
 }
