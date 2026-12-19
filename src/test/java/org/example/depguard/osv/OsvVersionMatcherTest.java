@@ -158,4 +158,20 @@ class OsvVersionMatcherTest {
         assertFalse(matcher.isAffectedByRange("2.5.0", range));
     }
 
+    @Test
+    void shouldReturnFalseWhenAffectedIsNull() {
+        assertFalse(matcher.isAffected(
+                "org.apache.logging.log4j:log4j-core",
+                "2.14.1",
+                null
+        ));
+    }
+
+    @Test
+    void shouldReturnFalseWhenRangeHasNoEvents() {
+        OsvRange range = new OsvRange();
+
+        assertFalse(matcher.isAffectedByRange("2.14.1", range));
+    }
+
 }

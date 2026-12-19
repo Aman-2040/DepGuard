@@ -1,6 +1,7 @@
 package org.example.depguard.osv;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.example.depguard.dependency.Dependency;
 
 public class OsvQueryRequest {
 
@@ -46,4 +47,19 @@ public class OsvQueryRequest {
             this.ecosystem = ecosystem;
         }
     }
+
+    public static OsvQueryRequest fromDependency(Dependency dependency) {
+
+        OsvQueryRequest request = new OsvQueryRequest();
+
+        PackageInfo packageInfo = new PackageInfo();
+        packageInfo.setName(dependency.getName());
+        packageInfo.setEcosystem("Maven");
+
+        request.setPackageInfo(packageInfo);
+        request.setVersion(dependency.getVersion());
+
+        return request;
+    }
+
 }

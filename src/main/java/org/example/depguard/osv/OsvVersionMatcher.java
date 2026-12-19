@@ -25,9 +25,12 @@ public class OsvVersionMatcher {
         return afterIntroduced && beforeFixed;
     }
 
-     boolean isAffectedByRange(
-            String version,
-            OsvRange range) {
+    boolean isAffectedByRange(String version, OsvRange range) {
+
+        if (range == null || range.getEvents() == null ||
+                range.getEvents().isEmpty()) {
+            return false;
+        }
 
         String introduced = null;
 
@@ -41,7 +44,6 @@ public class OsvVersionMatcher {
                 if (isWithinRange(version, introduced, event.getFixed())) {
                     return true;
                 }
-
                 introduced = null;
             }
 
@@ -49,7 +51,6 @@ public class OsvVersionMatcher {
                 if (isWithinRange(version, introduced, event.getLimit())) {
                     return true;
                 }
-
                 introduced = null;
             }
 
@@ -67,6 +68,7 @@ public class OsvVersionMatcher {
                 introduced = null;
             }
         }
+
         return introduced != null &&
                 compareVersions(version, introduced) >= 0;
     }
@@ -75,6 +77,11 @@ public class OsvVersionMatcher {
             String dependencyName,
             String installedVersion,
             OsvAffected affected) {
+
+        if (affected == null || dependencyName == null ||
+                installedVersion == null) {
+            return false;
+        }
 
         if (affected.getPackageInfo() == null ||
                 !dependencyName.equals(affected.getPackageInfo().getName())) {
@@ -97,4 +104,3 @@ public class OsvVersionMatcher {
         return false;
     }
 }
-
